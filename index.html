@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book of Joshua — Coptic & Parallel Revision Workbench</title>
+  <style>
+    :root {
+      --bg: #0f1216;
+      --panel: #171c22;
+      --panel-2: #1e252e;
+      --text: #e8edf2;
+      --muted: #9aa7b8;
+      --accent: #4ea8de;
+      --accent-2: #64dfdf;
+      --border: #2c3542;
+      --ok: #52b788;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 18, 22, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 { font-size: 1.05rem; margin: 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, input, select, textarea {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+    }
+    button { cursor: pointer; }
+    button.active, button.primary {
+      background: var(--accent);
+      color: #081018;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 16px;
+      padding: 16px 18px;
+      max-width: 1500px;
+      margin: 0 auto;
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    aside {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      height: fit-content;
+    }
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 14px 0 8px;
+    }
+    .section-title:first-child { margin-top: 0; }
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .chapter-btn { padding: 6px 0; text-align: center; }
+    .checkbox-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 8px;
+      max-height: 290px;
+      overflow: auto;
+    }
+    .checkbox-list label {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    main { display: flex; flex-direction: column; gap: 16px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .verse-row {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+    }
+    .verse-row:last-child { border-bottom: none; }
+    .verse-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      color: var(--accent-2);
+    }
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .field-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .field-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; }
+    .rtl { direction: rtl; text-align: right; }
+    .continuous-block {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .sources-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .sources-strip img {
+      max-height: 110px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .sources-strip a {
+      font-size: 0.8rem;
+      color: var(--accent);
+      background: var(--bg);
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      text-decoration: none;
+    }
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 800px) { .editor-grid { grid-template-columns: 1fr; } }
+    textarea { width: 100%; min-height: 120px; font-family: inherit; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--panel-2); }
+    .status { font-size: 0.82rem; color: var(--muted); }
+    .ok { color: var(--ok); }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 95vw; max-height: 90vh; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Book of Joshua — Parallel &amp; Revision Workbench</h1>
+    <div class="controls">
+      <button id="modeContinuous" class="active">Continuous (¶)</button>
+      <button id="modeVerses">Verse-Separated</button>
+      <button id="reloadBtn">Reload Sheet</button>
+      <label class="status">
+        Fallback CSV/JSON:
+        <input type="file" id="fileInput" accept=".csv,.json" />
+      </label>
+      <span id="statusText" class="status">Ready</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div class="section-title">Chapters (Joshua)</div>
+      <div id="chapterButtons" class="chapter-grid"></div>
+
+      <div class="section-title">Languages &amp; Dialects</div>
+      <div class="controls" style="margin-bottom:6px;">
+        <button id="presetCore" type="button">Core (S/B/Gr/Ar/En)</button>
+        <button id="selectAllCols" type="button">All</button>
+        <button id="clearCols" type="button">None</button>
+      </div>
+      <div id="langCheckboxes" class="checkbox-list"></div>
+
+      <div class="section-title">Sources &amp; Notes</div>
+      <div id="sourceCheckboxes" class="checkbox-list"></div>
+    </aside>
+
+    <main>
+      <section class="card">
+        <div class="verse-meta">
+          <strong id="chapterHeading">Chapter —</strong>
+          <span id="verseCount" class="status"></span>
+        </div>
+        <div id="viewer"></div>
+      </section>
+
+      <section class="card">
+        <div class="verse-meta">
+          <strong>Source Revision &amp; Before/After Sheet Log</strong>
+          <div class="controls">
+            <button id="exportCsvBtn" class="primary">Download Revisions CSV</button>
+            <button id="copyTsvBtn">Copy TSV for Sheets</button>
+            <button id="clearLogBtn">Clear Log</button>
+          </div>
+        </div>
+
+        <div class="controls" style="margin-bottom:10px;">
+          <label>Verse: <select id="revVerseSelect"></select></label>
+          <label>Column: <select id="revColSelect"></select></label>
+          <label style="flex:1; min-width:240px;">
+            Optional Apps Script Webhook:
+            <input id="webhookUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;" />
+          </label>
+        </div>
+
+        <div class="editor-grid">
+          <div>
+            <div class="field-label">Before (Original from sheet)</div>
+            <textarea id="beforeText" readonly></textarea>
+          </div>
+          <div>
+            <div class="field-label">After (Your revised output)</div>
+            <textarea id="afterText" placeholder="Paste or edit your revised text here..."></textarea>
+          </div>
+        </div>
+
+        <div class="controls" style="margin-top:10px;">
+          <button id="saveRevisionBtn" class="primary">Save Revision to Book Log</button>
+          <span id="revStatus" class="status"></span>
+        </div>
+
+        <div class="section-title">Recorded Revisions (Joshua_Revisions)</div>
+        <div style="overflow:auto; max-height:320px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th><th>Ch</th><th>V</th><th>Column</th><th>Before</th><th>After</th>
+              </tr>
+            </thead>
+            <tbody id="revisionsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="lightbox" class="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" alt="Source screenshot preview" />
+  </div>
+
+  <script>
+    const SHEET_ID = "1eLKUPSYNvvYBlJJMWjeSm0zNY5aJloUDwmQrDOfB13Y";
+    const SHEET_NAME = "txt";
+    const STORAGE_KEY = "joshua_revisions_v1";
+
+    const LANG_COLS = [
+      "Titles", "Greek", "Coptic S", "Coptic B", "Ar Jesuit", "Arabic SVD",
+      "English Brenton", "latin trans", "old Arabic", "other dialects",
+      "Fayyumic", "Akhmimic", "Lycopolitan", "Mesokemic", "Dialect P", "Old Bohairic"
+    ];
+    const SOURCE_COLS = [
+      "digital sources", "coptot", "coptic bible app", "remenkimi", "group FB",
+      "my trials", "physical sources", "screencshots", "transcription",
+      "SVD comment", "JAB comment", "TSK", "Fathers' understanding",
+      "Tr. Ar", "Tr. En", "discussion", "notes", "comments"
+    ];
+    const CORE_LANGS = new Set(["Coptic S", "Coptic B", "Greek", "Ar Jesuit", "English Brenton"]);
+    const RTL_COLS = new Set(["Ar Jesuit", "Arabic SVD", "old Arabic", "Tr. Ar"]);
+
+    let rows = [];
+    let chapters = [];
+    let currentChapter = null;
+    let viewMode = "continuous";
+    let activeCols = new Set([...CORE_LANGS, "screencshots", "digital sources"]);
+    let revisions = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    const $ = (id) => document.getElementById(id);
+
+    function setStatus(msg, ok = false) {
+      $("statusText").textContent = msg;
+      $("statusText").className = ok ? "status ok" : "status";
+    }
+
+    function loadSheetJSONP() {
+      setStatus("Loading txt tab...");
+      const cbName = "gvizCb_" + Date.now();
+      window[cbName] = (resp) => {
+        try {
+          const cols = resp.table.cols.map(c => (c.label || "").trim());
+          const parsed = resp.table.rows.map(r => {
+            const obj = {};
+            cols.forEach((col, i) => {
+              const cell = r.c[i];
+              obj[col || `col_${i}`] = cell ? (cell.v ?? "") : "";
+            });
+            return obj;
+          });
+          ingestRows(parsed);
+        } finally {
+          delete window[cbName];
+          script.remove();
+        }
+      };
+      const script = document.createElement("script");
+      script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(SHEET_NAME)}&tqx=responseHandler:${cbName}`;
+      script.onerror = () => setStatus("Sheet blocked or private — use CSV/JSON fallback.");
+      document.body.appendChild(script);
+    }
+
+    function ingestRows(allRows) {
+      rows = allRows.filter(r => String(r.Book || "").trim().toLowerCase() === "joshua");
+      const seen = new Set();
+      chapters = [];
+      for (const r of rows) {
+        const ch = String(r.Chapter ?? "").trim();
+        if (ch && !seen.has(ch)) { seen.add(ch); chapters.push(ch); }
+      }
+      renderChapterButtons();
+      if (chapters.length) selectChapter(chapters[0]);
+      setStatus(`Loaded ${rows.length} Joshua rows (${chapters.length} chapters)`, true);
+    }
+
+    function renderCheckboxGroup(containerId, colList) {
+      const el = $(containerId);
+      el.innerHTML = "";
+      colList.forEach(col => {
+        const label = document.createElement("label");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = activeCols.has(col);
+        cb.addEventListener("change", () => {
+          if (cb.checked) activeCols.add(col); else activeCols.delete(col);
+          renderViewer();
+        });
+        label.append(cb, document.createTextNode(col));
+        el.append(label);
+      });
+    }
+
+    function renderChapterButtons() {
+      const wrap = $("chapterButtons");
+      wrap.innerHTML = "";
+      chapters.forEach(ch => {
+        const btn = document.createElement("button");
+        btn.className = "chapter-btn" + (ch === currentChapter ? " active" : "");
+        btn.textContent = ch;
+        btn.onclick = () => selectChapter(ch);
+        wrap.append(btn);
+      });
+    }
+
+    function selectChapter(ch) {
+      currentChapter = ch;
+      renderChapterButtons();
+      renderViewer();
+      populateRevisionSelectors();
+    }
+
+    function extractUrls(text) {
+      return String(text || "").match(/https?:\/\/[^\s,|]+/g) || [];
+    }
+
+    function isImageUrl(url) {
+      return /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(url);
+    }
+
+    function buildSourcesStrip(row) {
+      const strip = document.createElement("div");
+      strip.className = "sources-strip";
+      let hasAny = false;
+      for (const col of SOURCE_COLS) {
+        if (!activeCols.has(col)) continue;
+        const val = String(row[col] || "").trim();
+        if (!val) continue;
+        const urls = extractUrls(val);
+        if (urls.length) {
+          urls.forEach(u => {
+            hasAny = true;
+            if (isImageUrl(u)) {
+              const img = document.createElement("img");
+              img.src = u;
+              img.alt = col;
+              img.title = `${col}: ${u}`;
+              img.onclick = (e) => {
+                e.stopPropagation();
+                $("lightboxImg").src = u;
+                $("lightbox").classList.add("open");
+              };
+              strip.append(img);
+            } else {
+              const a = document.createElement("a");
+              a.href = u;
+              a.target = "_blank";
+              a.rel = "noopener";
+              a.textContent = `${col} ↗`;
+              strip.append(a);
+            }
+          });
+        }
+      }
+      return hasAny ? strip : null;
+    }
+
+    function renderViewer() {
+      const chRows = rows.filter(r => String(r.Chapter ?? "").trim() === currentChapter);
+      $("chapterHeading").textContent = `Joshua — Chapter ${currentChapter}`;
+      $("verseCount").textContent = `${chRows.length} verses`;
+      const viewer = $("viewer");
+      viewer.innerHTML = "";
+
+      if (viewMode === "continuous") {
+        const selectedLangs = LANG_COLS.filter(c => activeCols.has(c));
+        selectedLangs.forEach(col => {
+          const parts = chRows
+            .map(r => ({ v: r.Verse, txt: String(r[col] || "").trim() }))
+            .filter(x => x.txt);
+          if (!parts.length) return;
+          const block = document.createElement("div");
+          block.className = "continuous-block" + (RTL_COLS.has(col) ? " rtl" : "");
+          const hasPilcrow = parts.some(p => p.txt.includes("¶"));
+          const joined = parts
+            .map(p => `<span style="color:var(--accent-2);font-size:0.8rem;">[${p.v}]</span> ${escapeHtml(p.txt)}`)
+            .join(hasPilcrow ? " " : " ¶ ");
+          block.innerHTML = `<div class="field-label">${escapeHtml(col)}</div><div>${joined}</div>`;
+          viewer.append(block);
+        });
+        chRows.forEach(r => {
+          const strip = buildSourcesStrip(r);
+          if (strip) {
+            const tag = document.createElement("div");
+            tag.className = "field-label";
+            tag.textContent = `Verse ${r.Verse} sources`;
+            strip.prepend(tag);
+            viewer.append(strip);
+          }
+        });
+      } else {
+        chRows.forEach(r => {
+          const rowEl = document.createElement("div");
+          rowEl.className = "verse-row";
+          const meta = document.createElement("div");
+          meta.className = "verse-meta";
+          meta.innerHTML = `<span>Verse ${escapeHtml(String(r.Verse))}</span>`;
+          rowEl.append(meta);
+
+          const grid = document.createElement("div");
+          grid.className = "field-grid";
+          [...LANG_COLS, ...SOURCE_COLS].forEach(col => {
+            if (!activeCols.has(col)) return;
+            const val = String(r[col] || "").trim();
+            if (!val) return;
+            const box = document.createElement("div");
+            box.className = "field-box" + (RTL_COLS.has(col) ? " rtl" : "");
+            box.innerHTML = `<div class="field-label">${escapeHtml(col)}</div><div>${escapeHtml(val)}</div>`;
+            grid.append(box);
+          });
+          rowEl.append(grid);
+
+          const strip = buildSourcesStrip(r);
+          if (strip) rowEl.append(strip);
+          viewer.append(rowEl);
+        });
+      }
+    }
+
+    function populateRevisionSelectors() {
+      const chRows = rows.filter(r => String(r.Chapter ?? "").trim() === currentChapter);
+      const vSel = $("revVerseSelect");
+      vSel.innerHTML = "";
+      chRows.forEach(r => {
+        const opt = document.createElement("option");
+        opt.value = String(r.Verse);
+        opt.textContent = `Verse ${r.Verse}`;
+        vSel.append(opt);
+      });
+
+      const cSel = $("revColSelect");
+      if (!cSel.options.length) {
+        [...LANG_COLS, ...SOURCE_COLS].forEach(col => {
+          const opt = document.createElement("option");
+          opt.value = col;
+          opt.textContent = col;
+          cSel.append(opt);
+        });
+        cSel.value = "Coptic S";
+      }
+      syncBeforeText();
+    }
+
+    function syncBeforeText() {
+      const v = $("revVerseSelect").value;
+      const col = $("revColSelect").value;
+      const row = rows.find(r => String(r.Chapter ?? "").trim() === currentChapter && String(r.Verse) === v);
+      $("beforeText").value = row ? String(row[col] || "") : "";
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function renderRevisions() {
+      const tb = $("revisionsBody");
+      tb.innerHTML = "";
+      revisions.slice().reverse().forEach(item => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(item.timestamp)}</td>
+          <td>${escapeHtml(item.chapter)}</td>
+          <td>${escapeHtml(item.verse)}</td>
+          <td>${escapeHtml(item.column)}</td>
+          <td>${escapeHtml(item.before)}</td>
+          <td>${escapeHtml(item.after)}</td>
+        `;
+        tb.append(tr);
+      });
+    }
+
+    function toCsv(delim = ",") {
+      const headers = ["Timestamp","Book","Chapter","Verse","Column","Before","After"];
+      const q = (v) => {
+        const s = String(v ?? "").replace(/"/g, '""');
+        return delim === "," ? `"${s}"` : s.replace(/\t/g, " ");
+      };
+      return [headers.join(delim), ...revisions.map(r =>
+        [r.timestamp, "Joshua", r.chapter, r.verse, r.column, r.before, r.after].map(q).join(delim)
+      )].join("\n");
+    }
+
+    $("modeContinuous").onclick = () => {
+      viewMode = "continuous";
+      $("modeContinuous").classList.add("active");
+      $("modeVerses").classList.remove("active");
+      renderViewer();
+    };
+    $("modeVerses").onclick = () => {
+      viewMode = "verses";
+      $("modeVerses").classList.add("active");
+      $("modeContinuous").classList.remove("active");
+      renderViewer();
+    };
+    $("reloadBtn").onclick = loadSheetJSONP;
+    $("presetCore").onclick = () => {
+      activeCols = new Set([...CORE_LANGS, "screencshots", "digital sources"]);
+      renderCheckboxGroup("langCheckboxes", LANG_COLS);
+      renderCheckboxGroup("sourceCheckboxes", SOURCE_COLS);
+      renderViewer();
+    };
+    $("selectAllCols").onclick = () => {
+      activeCols = new Set([...LANG_COLS, ...SOURCE_COLS]);
+      renderCheckboxGroup("langCheckboxes", LANG_COLS);
+      renderCheckboxGroup("sourceCheckboxes", SOURCE_COLS);
+      renderViewer();
+    };
+    $("clearCols").onclick = () => {
+      activeCols.clear();
+      renderCheckboxGroup("langCheckboxes", LANG_COLS);
+      renderCheckboxGroup("sourceCheckboxes", SOURCE_COLS);
+      renderViewer();
+    };
+    $("revVerseSelect").onchange = syncBeforeText;
+    $("revColSelect").onchange = syncBeforeText;
+
+    $("saveRevisionBtn").onclick = async () => {
+      const entry = {
+        timestamp: new Date().toISOString(),
+        chapter: currentChapter,
+        verse: $("revVerseSelect").value,
+        column: $("revColSelect").value,
+        before: $("beforeText").value,
+        after: $("afterText").value
+      };
+      revisions.push(entry);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(revisions));
+      renderRevisions();
+
+      const webhook = $("webhookUrl").value.trim();
+      if (webhook) {
+        try {
+          await fetch(webhook, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ book: "Joshua", ...entry })
+          });
+          $("revStatus").textContent = "Saved locally + sent to Apps Script.";
+          return;
+        } catch (e) {
+          $("revStatus").textContent = "Saved locally (webhook failed).";
+          return;
+        }
+      }
+      $("revStatus").textContent = "Saved locally to Joshua_Revisions log.";
+    };
+
+    $("exportCsvBtn").onclick = () => {
+      const blob = new Blob([toCsv(",")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Joshua_Revisions.csv";
+      a.click();
+    };
+    $("copyTsvBtn").onclick = () => {
+      navigator.clipboard.writeText(toCsv("\t"));
+      $("revStatus").textContent = "TSV copied — paste directly into a new sheet tab.";
+    };
+    $("clearLogBtn").onclick = () => {
+      revisions = [];
+      localStorage.removeItem(STORAGE_KEY);
+      renderRevisions();
+    };
+
+    $("fileInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      if (file.name.endsWith(".json")) {
+        ingestRows(JSON.parse(text));
+      } else {
+        const lines = text.split(/\r?\n/).filter(Boolean);
+        const headers = lines[0].split(",").map(h => h.replace(/^"|"$/g, "").trim());
+        const parsed = lines.slice(1).map(line => {
+          const vals = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || [];
+          const obj = {};
+          headers.forEach((h, i) => obj[h] = (vals[i] || "").replace(/^"|"$/g, ""));
+          return obj;
+        });
+        ingestRows(parsed);
+      }
+    });
+
+    renderCheckboxGroup("langCheckboxes", LANG_COLS);
+    renderCheckboxGroup("sourceCheckboxes", SOURCE_COLS);
+    renderRevisions();
+    loadSheetJSONP();
+  </script>
+</body>
+</html>
