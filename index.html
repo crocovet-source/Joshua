@@ -436,78 +436,175 @@
     // Google Sheets Loading (gviz JSONP -> CSV export fallback -> Sample)
     // =========================================================================
     function loadSheet() {
-      setStatus(`Syncing ${cfg.sheetTab} tab…`, "loading");
-      const cbName = "gvizJoshCb_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-      const script = document.createElement("script");
-      let settled = false;
+      setStatus(`Syncing ${cfg.sheetTab} tab (Joshua)…`, "loading");
+      let fallbackUsed = false;
 
-      const timer = setTimeout(() => {
-        if (settled) return;
-        settled = true;
-        cleanup();
-        tryCsvFallback();
-      }, 6500);
+      function runGvizQuery(includeFilter, onEmptyOrError) {
+        const cbName = "gvizJoshCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+        let settled = false;
 
-      function cleanup() {
-        clearTimeout(timer);
-        delete window[cbName];
-        if (script.parentNode) script.parentNode.removeChild(script);
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          onEmptyOrError();
+        }, 8000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = (resp) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          try {
+            if (!resp || resp.status === "error" || !resp.table || !Array.isArray(resp.table.rows)) {
+              onEmptyOrError();
+              return;
+            }
+            const parsed = parseGvizTable(resp.table);
+            const joshuaCount = parsed.filter((r) => isJoshuaRow(r)).length;
+            if (includeFilter && joshuaCount === 0) {
+              onEmptyOrError();
+              return;
+            }
+            ingestRows(parsed, includeFilter ? `Live Sheet (${cfg.sheetTab} · filtered)` : `Live Sheet (${cfg.sheetTab})`);
+          } catch (_) {
+            onEmptyOrError();
+          }
+        };
+
+        const params = new URLSearchParams({
+          sheet: cfg.sheetTab,
+          headers: "1",
+          tqx: `responseHandler:${cbName}`
+        });
+        if (includeFilter) {
+          params.set("tq", "select * where lower(Col1) contains 'joshua'");
+        }
+        script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(cfg.sheetId)}/gviz/tq?${params.toString()}`;
+        script.onerror = () => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          onEmptyOrError();
+        };
+        document.body.appendChild(script);
       }
 
-      window[cbName] = (resp) => {
-        if (settled) return;
-        settled = true;
-        cleanup();
-        try {
-          if (!resp || resp.status === "error" || !resp.table) {
-            tryCsvFallback();
-            return;
-          }
-          const cols = resp.table.cols.map((c, idx) => (c.label || c.id || `col_${idx}`).trim());
-          const parsed = (resp.table.rows || []).map((r) => {
-            const obj = {};
-            cols.forEach((col, i) => {
-              const cell = r.c && r.c[i];
-              obj[col] = cell ? (cell.f ?? cell.v ?? "") : "";
-            });
-            return obj;
-          });
-          ingestRows(parsed, `Live Sheet (${cfg.sheetTab})`);
-        } catch (err) {
+      runGvizQuery(true, () => {
+        if (fallbackUsed) return;
+        fallbackUsed = true;
+        runGvizQuery(false, () => {
           tryCsvFallback();
-        }
-      };
+        });
+      });
+    }
 
-      script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(cfg.sheetId)}/gviz/tq?sheet=${encodeURIComponent(cfg.sheetTab)}&tqx=responseHandler:${cbName}`;
-      script.onerror = () => {
-        if (settled) return;
-        settled = true;
-        cleanup();
-        tryCsvFallback();
-      };
-      document.body.appendChild(script);
+    function normalizeHeaderKey(raw, idx) {
+      const cleaned = String(raw || "").replace(/\s+/g, " ").trim();
+      const low = cleaned.toLowerCase();
+      if (!low) {
+        if (idx === 0) return "Book";
+        if (idx === 1) return "Chapter";
+        if (idx === 2) return "Verse";
+        return `col_${idx}`;
+      }
+      if (low === "book") return "Book";
+      if (low === "chapter" || low === "ch") return "Chapter";
+      if (low === "verse" || low === "v") return "Verse";
+      if (low === "titles" || low === "title") return "Titles";
+      if (low === "screencshots" || low === "screenshots" || low === "screenshot") return "screencshots";
+      if (low === "coptic s" || low === "sahidic") return "Coptic S";
+      if (low === "coptic b" || low === "bohairic") return "Coptic B";
+      if (low === "ar jesuit") return "Ar Jesuit";
+      if (low === "arabic svd") return "Arabic SVD";
+      if (low === "english brenton") return "English Brenton";
+      return cleaned;
+    }
+
+    function extractCellValue(cell) {
+      if (!cell || typeof cell !== "object") return "";
+      const v = cell.v !== undefined && cell.v !== null ? String(cell.v) : "";
+      const f = cell.f !== undefined && cell.f !== null ? String(cell.f) : "";
+      if (f && (!v || v.startsWith("Date("))) return f;
+      return v || f;
+    }
+
+    function parseGvizTable(table) {
+      const rawCols = (table.cols || []).map((c, idx) => normalizeHeaderKey(c && (c.label || c.id), idx));
+      const rowsOut = [];
+
+      (table.rows || []).forEach((r, rowIdx) => {
+        const cells = (r && r.c) || [];
+        const obj = {};
+        const maxLen = Math.max(rawCols.length, cells.length);
+        for (let i = 0; i < maxLen; i++) {
+          const key = rawCols[i] || normalizeHeaderKey("", i);
+          const val = extractCellValue(cells[i]);
+          if (obj[key] === undefined || obj[key] === "") {
+            obj[key] = val;
+          }
+          obj[`col_${i}`] = val;
+        }
+        // Detect if row 0 is actually a duplicate header row
+        const bookVal = String(obj.Book ?? obj.col_0 ?? "").trim();
+        if (rowIdx === 0 && bookVal.toLowerCase() === "book") {
+          return;
+        }
+        if (obj.Book === undefined && obj.col_0 !== undefined) obj.Book = obj.col_0;
+        if (obj.Chapter === undefined && obj.col_1 !== undefined) obj.Chapter = obj.col_1;
+        if (obj.Verse === undefined && obj.col_2 !== undefined) obj.Verse = obj.col_2;
+        rowsOut.push(obj);
+      });
+
+      // Fallback alias matching for case-insensitive column lookups
+      return rowsOut.map((r) => {
+        const lowerMap = {};
+        Object.keys(r).forEach((k) => { lowerMap[k.toLowerCase()] = r[k]; });
+        const merged = { ...r };
+        [...LANG_COLS, ...SOURCE_COLS, "Book", "Chapter", "Verse"].forEach((col) => {
+          if (merged[col] === undefined && lowerMap[col.toLowerCase()] !== undefined) {
+            merged[col] = lowerMap[col.toLowerCase()];
+          }
+        });
+        return merged;
+      });
+    }
+
+    function isJoshuaRow(r) {
+      const book = String(r.Book ?? r.col_0 ?? "").trim().toLowerCase();
+      return book === "joshua" || book.includes("joshua") || book.includes("ⲓⲏⲥⲟⲩ");
     }
 
     async function tryCsvFallback() {
-      try {
-        const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(cfg.sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(cfg.sheetTab)}`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const csvText = await res.text();
-        const parsed = parseCsv(csvText);
-        if (parsed.length) {
-          ingestRows(parsed, `CSV Export (${cfg.sheetTab})`);
-          return;
-        }
-        throw new Error("Empty CSV");
-      } catch (_) {
-        ingestRows(SAMPLE_JOSHUA_ROWS, "Sample Fallback (Sheet private or restricted)");
-        setStatus("Sheet restricted — showing sample Joshua data", "warn");
-        showToast(
-          "Could not read the Google Sheet directly (it may be private or require 'Anyone with the link can view'). Sample Joshua rows are loaded so you can test all features, or upload CSV/JSON.",
-          "warn"
-        );
+      const urls = [
+        `https://docs.google.com/spreadsheets/d/${encodeURIComponent(cfg.sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(cfg.sheetTab)}`,
+        `https://docs.google.com/spreadsheets/d/${encodeURIComponent(cfg.sheetId)}/export?format=csv&gid=0&sheet=${encodeURIComponent(cfg.sheetTab)}`
+      ];
+      for (const url of urls) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const csvText = await res.text();
+          if (/<!doctype html|<html/i.test(csvText)) continue;
+          const parsed = parseCsv(csvText);
+          if (parsed.length) {
+            ingestRows(parsed, `CSV Export (${cfg.sheetTab})`);
+            return;
+          }
+        } catch (_) {}
       }
+      ingestRows(SAMPLE_JOSHUA_ROWS, "Sample Fallback (Sheet private or restricted)");
+      setStatus("Sheet restricted — showing sample Joshua data", "warn");
+      showToast(
+        "Could not read the Google Sheet directly (it may be private or require 'Anyone with the link can view'). Sample Joshua rows are loaded so you can test all features, or upload CSV/JSON.",
+        "warn"
+      );
     }
 
     function parseCsv(text) {
@@ -536,33 +633,46 @@
       }
       if (cur.length || row.length) { row.push(cur); rowsOut.push(row); }
       if (!rowsOut.length) return [];
-      const headers = rowsOut[0].map((h) => h.trim());
-      return rowsOut.slice(1).filter((r) => r.some((c) => c.trim() !== "")).map((r) => {
+      const headers = rowsOut[0].map((h, i) => normalizeHeaderKey(h, i));
+      return rowsOut.slice(1).filter((r) => r.some((c) => String(c || "").trim() !== "")).map((r) => {
         const obj = {};
-        headers.forEach((h, i) => { obj[h || `col_${i}`] = r[i] ?? ""; });
+        headers.forEach((h, i) => { obj[h] = r[i] ?? ""; });
         return obj;
       });
     }
 
     function ingestRows(allRows, sourceLabel) {
-      const joshuaRows = allRows.filter((r) => String(r.Book || "").trim().toLowerCase() === "joshua");
+      const joshuaRows = allRows.filter((r) => isJoshuaRow(r));
       rows = joshuaRows.length ? joshuaRows : allRows;
 
       const seen = new Set();
       chapters = [];
       for (const r of rows) {
-        const ch = String(r.Chapter ?? "1").trim() || "1";
+        const ch = String(r.Chapter ?? r.col_1 ?? "1").trim() || "1";
         if (!seen.has(ch)) {
           seen.add(ch);
           chapters.push(ch);
         }
       }
-      chapters.sort((a, b) => (Number(a) || 999) - (Number(b) || 999) || a.localeCompare(b));
+      chapters.sort((a, b) => {
+        const na = Number(a);
+        const nb = Number(b);
+        const aNum = Number.isFinite(na) && a.trim() !== "";
+        const bNum = Number.isFinite(nb) && b.trim() !== "";
+        if (aNum && bNum) return na - nb;
+        if (aNum && !bNum) return -1;
+        if (!aNum && bNum) return 1;
+        return a.localeCompare(b);
+      });
 
       $("bookStats").textContent = `${rows.length} verses · ${chapters.length} ch`;
       renderChapterButtons();
       if (chapters.length) {
-        selectChapter(chapters.includes(currentChapter) ? currentChapter : chapters[0]);
+        const firstNumeric = chapters.find((c) => Number.isFinite(Number(c)) && c.trim() !== "");
+        const preferred = chapters.includes(currentChapter)
+          ? currentChapter
+          : (firstNumeric || chapters[0]);
+        selectChapter(preferred);
       }
       const isSample = sourceLabel.includes("Sample");
       setStatus(`${sourceLabel}: ${rows.length} rows`, isSample ? "warn" : "ok");
