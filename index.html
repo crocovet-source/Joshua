@@ -3,726 +3,478 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Book of Joshua — Coptic &amp; Parallel Revision Workbench</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600&family=Noto+Sans+Coptic&display=swap" rel="stylesheet" />
+  <title>Book of Joshua — Coptic & Parallel Revision Workbench</title>
   <style>
     :root {
-      color-scheme: dark;
+      --bg: #0f1318;
+      --panel: #171d24;
+      --panel-2: #1f2731;
+      --text: #e9eef5;
+      --muted: #9fb0c4;
+      --accent: #4ea8de;
+      --accent-2: #64dfdf;
+      --border: #2e3947;
+      --ok: #52b788;
+      --warn: #f4a261;
     }
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #0b0f17;
-      color: #e6edf6;
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
     }
-    .font-coptic {
-      font-family: 'Noto Sans Coptic', 'Inter', sans-serif;
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 19, 24, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
     }
-    .font-arabic {
-      font-family: 'Noto Naskh Arabic', 'Inter', sans-serif;
+    h1 { font-size: 1.05rem; margin: 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, input, select, textarea {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
     }
-    /* Custom subtle scrollbars */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #111827; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    button { cursor: pointer; }
+    button.active, button.primary {
+      background: var(--accent);
+      color: #071018;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 295px 1fr;
+      gap: 16px;
+      padding: 16px 18px;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+    aside {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      height: fit-content;
+    }
+    .section-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 14px 0 8px;
+    }
+    .section-title:first-child { margin-top: 0; }
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .chapter-btn { padding: 6px 0; text-align: center; }
+    .checkbox-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 8px;
+      max-height: 270px;
+      overflow: auto;
+    }
+    .checkbox-list label {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    main { display: flex; flex-direction: column; gap: 16px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .verse-row {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+    }
+    .verse-row:last-child { border-bottom: none; }
+    .verse-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      color: var(--accent-2);
+    }
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .field-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      white-space: pre-wrap;
+    }
+    .field-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; }
+    .rtl { direction: rtl; text-align: right; }
+    .continuous-block {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+    }
+    .sources-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .sources-strip img {
+      max-height: 120px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .sources-strip a {
+      font-size: 0.8rem;
+      color: var(--accent);
+      background: var(--bg);
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      text-decoration: none;
+    }
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 800px) { .editor-grid { grid-template-columns: 1fr; } }
+    textarea { width: 100%; min-height: 120px; font-family: inherit; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+      white-space: pre-wrap;
+    }
+    th { background: var(--panel-2); }
+    .status { font-size: 0.82rem; color: var(--muted); }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 95vw; max-height: 90vh; border-radius: 8px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
-
-  <!-- Top Navigation & Connection Bar -->
-  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800">
-    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-teal-400 flex items-center justify-center text-slate-950 font-bold text-sm shrink-0 shadow-lg shadow-sky-500/20">
-          ⲒⲎⲤ
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-semibold tracking-tight truncate">
-            Book of Joshua — Coptic &amp; Parallel Workbench
-          </h1>
-          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-            <span id="sheetBadge" class="inline-flex items-center gap-1.5">
-              <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-              <span id="statusText">Connecting to Google Sheet…</span>
-            </span>
-            <a
-              id="openSheetLink"
-              href="https://docs.google.com/spreadsheets/d/1eLKUPSYNvvYBlJJMWjeSm0zNY5aJloUDwmQrDOfB13Y/edit?gid=0#gid=0"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-sky-400 hover:text-sky-300 underline underline-offset-2"
-            >
-              Open Sheet ↗
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800">
-          <button id="modeContinuous" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-500 text-slate-950 transition">
-            Continuous (¶)
-          </button>
-          <button id="modeVerses" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition">
-            Verse-Separated
-          </button>
-        </div>
-
-        <button id="reloadBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 transition">
-          Sync Sheet
-        </button>
-
-        <button id="openLinkModalBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/40 text-teal-300 transition">
-          Sheet Link &amp; Sync Setup
-        </button>
-
-        <label class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 cursor-pointer transition">
-          CSV/JSON
-          <input id="fileInput" type="file" accept=".csv,.json" class="hidden" />
-        </label>
-      </div>
+<body>
+  <header>
+    <h1>Book of Joshua — Coptic &amp; Parallel Revision Workbench</h1>
+    <div class="controls">
+      <button id="modeContinuous" class="active" type="button">Continuous (¶)</button>
+      <button id="modeVerses" type="button">Verse-Separated</button>
+      <button id="reloadBtn" type="button">Reload Sheet</button>
+      <label class="status">
+        Upload CSV/JSON:
+        <input type="file" id="fileInput" accept=".csv,.json" />
+      </label>
+      <span id="statusText" class="status">Initializing…</span>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <div class="max-w-[1600px] w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-5 flex-1">
+  <div class="layout">
+    <aside>
+      <div class="section-title">Chapters (Joshua)</div>
+      <div id="chapterButtons" class="chapter-grid"></div>
 
-    <!-- Sidebar: Chapters, Languages/Dialects, Sources -->
-    <aside class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 h-fit lg:sticky lg:top-20 space-y-5">
-      <div>
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Chapters</h2>
-          <span id="bookStats" class="text-[11px] text-slate-500">0 verses</span>
-        </div>
-        <div id="chapterButtons" class="grid grid-cols-5 gap-1.5"></div>
+      <div class="section-title">Languages &amp; Dialects</div>
+      <div class="controls" style="margin-bottom:6px;">
+        <button id="presetCore" type="button">Core</button>
+        <button id="selectAllCols" type="button">All</button>
+        <button id="clearCols" type="button">None</button>
       </div>
+      <div id="langCheckboxes" class="checkbox-list"></div>
 
-      <div>
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Languages &amp; Dialects</h2>
-          <div class="flex gap-1">
-            <button id="presetCore" type="button" class="px-2 py-0.5 rounded-md text-[11px] bg-slate-800 hover:bg-slate-700 text-sky-300">Core</button>
-            <button id="selectAllLangs" type="button" class="px-2 py-0.5 rounded-md text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300">All</button>
-            <button id="clearLangs" type="button" class="px-2 py-0.5 rounded-md text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-400">None</button>
-          </div>
-        </div>
-        <div id="langCheckboxes" class="grid grid-cols-2 gap-1.5 max-h-60 overflow-y-auto pr-1"></div>
-      </div>
-
-      <div>
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Sources &amp; Notes</h2>
-          <div class="flex gap-1">
-            <button id="selectAllSources" type="button" class="px-2 py-0.5 rounded-md text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300">All</button>
-            <button id="clearSources" type="button" class="px-2 py-0.5 rounded-md text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-400">None</button>
-          </div>
-        </div>
-        <div id="sourceCheckboxes" class="grid grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-1"></div>
-      </div>
+      <div class="section-title">Sources &amp; Notes</div>
+      <div id="sourceCheckboxes" class="checkbox-list"></div>
     </aside>
 
-    <!-- Main Content: Chapter Viewer + Revision Workbench -->
-    <main class="space-y-5 min-w-0">
-
-      <!-- Toast / Message Banner (replaces alert/confirm) -->
-      <div id="toastBanner" class="hidden rounded-xl border px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3">
-        <span id="toastText"></span>
-        <button id="toastClose" type="button" class="text-xs opacity-75 hover:opacity-100">Dismiss</button>
-      </div>
-
-      <!-- Chapter Viewer Card -->
-      <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-800">
-          <div>
-            <h2 id="chapterHeading" class="text-lg sm:text-xl font-semibold text-white">Joshua — Chapter 1</h2>
-            <p id="chapterSubheading" class="text-xs text-slate-400 mt-0.5">Select a verse below to load it into the revision editor.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <input id="searchInput" type="search" placeholder="Filter verses in chapter…" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-sky-500" />
+    <main>
+      <section class="card">
+        <div class="verse-meta">
+          <strong id="chapterHeading">Chapter —</strong>
+          <div class="controls">
+            <input id="searchInput" type="search" placeholder="Filter verses in chapter…" />
+            <span id="verseCount" class="status"></span>
           </div>
         </div>
-        <div id="viewer" class="space-y-4"></div>
+        <div id="viewer"></div>
       </section>
 
-      <!-- Revision & Before/After Sheet Log Card -->
-      <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+      <section class="card">
+        <div class="verse-meta">
+          <strong>Source Revision &amp; Before/After Log (Joshua_Revisions)</strong>
+          <div class="controls">
+            <button id="exportCsvBtn" class="primary" type="button">Download CSV</button>
+            <button id="copyTsvBtn" type="button">Copy TSV</button>
+            <button id="clearLogBtn" type="button">Clear Log</button>
+          </div>
+        </div>
+
+        <div class="controls" style="margin-bottom:10px;">
+          <label>Verse: <select id="revVerseSelect"></select></label>
+          <label>Column: <select id="revColSelect"></select></label>
+          <label style="flex:1; min-width:240px;">
+            Optional Apps Script Webhook:
+            <input id="webhookUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;" />
+          </label>
+        </div>
+
+        <div class="editor-grid">
           <div>
-            <h2 class="text-base sm:text-lg font-semibold text-white">Source Revision &amp; Before/After Log</h2>
-            <p class="text-xs text-slate-400">Every saved edit records Before &amp; After for the whole book and can sync to a <code class="text-sky-300">Joshua_Revisions</code> sheet tab.</p>
+            <div class="field-label">Before (Original from sheet)</div>
+            <textarea id="beforeText" readonly></textarea>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="exportCsvBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition">
-              Download Joshua_Revisions.csv
-            </button>
-            <button id="copyTsvBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
-              Copy TSV for Sheet
-            </button>
-            <button id="clearLogBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 transition">
-              Clear Log
-            </button>
+          <div>
+            <div class="field-label">After (Your revised text)</div>
+            <textarea id="afterText" placeholder="Enter your revised text here…"></textarea>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <label class="text-xs text-slate-400 space-y-1">
-            <span>Verse</span>
-            <select id="revVerseSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100"></select>
-          </label>
-          <label class="text-xs text-slate-400 space-y-1">
-            <span>Column / Language / Source</span>
-            <select id="revColSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100"></select>
-          </label>
-          <label class="text-xs text-slate-400 space-y-1">
-            <span>Reviewer Note (optional)</span>
-            <input id="revNote" type="text" placeholder="e.g., Verified against Coptic S screenshot" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100" />
-          </label>
+        <div class="controls" style="margin-top:10px;">
+          <button id="saveRevisionBtn" class="primary" type="button">Save Revision</button>
+          <span id="revStatus" class="status"></span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between text-xs text-slate-400">
-              <span>Before (Original from sheet)</span>
-              <button id="copyBeforeBtn" type="button" class="text-sky-400 hover:text-sky-300">Copy to After →</button>
-            </div>
-            <textarea id="beforeText" readonly rows="5" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-sm text-slate-300 focus:outline-none"></textarea>
-          </div>
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between text-xs text-slate-400">
-              <span>After (Your revised output)</span>
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-insert="¶" class="insert-sym px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">¶</button>
-                <button type="button" data-insert="̅" class="insert-sym px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">overline</button>
-                <button type="button" data-insert="ⲒⲎⲤ" class="insert-sym px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-coptic">ⲒⲎⲤ</button>
-              </div>
-            </div>
-            <textarea id="afterText" rows="5" placeholder="Type or paste your revised text here…" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-sky-500"></textarea>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3">
-          <button id="saveRevisionBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-400 hover:bg-emerald-300 text-slate-950 transition">
-            Save Revision to Book Log
-          </button>
-          <span id="revStatus" class="text-xs text-slate-400"></span>
-        </div>
-
-        <div class="pt-2">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-            Recorded Revisions (<span id="revCount">0</span>)
-          </h3>
-          <div class="overflow-x-auto rounded-xl border border-slate-800 max-h-80">
-            <table class="w-full text-left text-xs border-collapse">
-              <thead class="bg-slate-950 text-slate-400 sticky top-0">
-                <tr>
-                  <th class="p-2.5 border-b border-slate-800">Time</th>
-                  <th class="p-2.5 border-b border-slate-800">Ch</th>
-                  <th class="p-2.5 border-b border-slate-800">V</th>
-                  <th class="p-2.5 border-b border-slate-800">Column</th>
-                  <th class="p-2.5 border-b border-slate-800">Before</th>
-                  <th class="p-2.5 border-b border-slate-800">After</th>
-                  <th class="p-2.5 border-b border-slate-800">Note</th>
-                </tr>
-              </thead>
-              <tbody id="revisionsBody" class="divide-y divide-slate-800/70"></tbody>
-            </table>
-          </div>
+        <div class="section-title">Recorded Revisions</div>
+        <div style="overflow:auto; max-height:320px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th><th>Ch</th><th>V</th><th>Column</th><th>Before</th><th>After</th>
+              </tr>
+            </thead>
+            <tbody id="revisionsBody"></tbody>
+          </table>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- Lightbox Modal for Source Screenshots -->
-  <div id="lightbox" class="fixed inset-0 z-50 bg-black/90 hidden items-center justify-center p-4">
-    <div class="relative max-w-5xl w-full flex flex-col items-center gap-3">
-      <div class="w-full flex items-center justify-between text-xs text-slate-300">
-        <span id="lightboxCaption" class="truncate"></span>
-        <button id="lightboxClose" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white">Close ✕</button>
-      </div>
-      <img id="lightboxImg" alt="Source screenshot preview" class="max-h-[82vh] w-auto rounded-xl border border-slate-700 shadow-2xl" />
-    </div>
-  </div>
-
-  <!-- Sheet Connection & Apps Script Sync Modal -->
-  <div id="linkModal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 my-auto">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base sm:text-lg font-semibold text-white">Google Sheet Link &amp; Two-Way Sync</h2>
-        <button id="closeLinkModalBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">✕</button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <label class="text-xs text-slate-400 space-y-1">
-          <span>Spreadsheet ID</span>
-          <input id="cfgSheetId" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100" />
-        </label>
-        <label class="text-xs text-slate-400 space-y-1">
-          <span>Tab Name</span>
-          <input id="cfgSheetTab" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100" />
-        </label>
-      </div>
-
-      <label class="block text-xs text-slate-400 space-y-1">
-        <span>Apps Script Web App Webhook URL (for writing Before/After to <code class="text-teal-300">Joshua_Revisions</code>)</span>
-        <input id="cfgWebhook" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100" />
-      </label>
-
-      <div class="space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-300">Apps Script Code (Extensions → Apps Script → Deploy → Web App)</span>
-          <button id="copyAppsScriptBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-sky-300">Copy Script</button>
-        </div>
-        <pre id="appsScriptCode" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-300 overflow-x-auto leading-relaxed"></pre>
-      </div>
-
-      <div class="flex flex-wrap justify-end gap-2 pt-2">
-        <button id="useSampleBtn" type="button" class="px-3 py-2 rounded-xl text-xs bg-slate-800 hover:bg-slate-700 text-slate-200">
-          Load Sample Joshua Data
-        </button>
-        <button id="saveLinkCfgBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950">
-          Save &amp; Connect Sheet
-        </button>
-      </div>
-    </div>
+  <div id="lightbox" class="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" alt="Source screenshot preview" />
   </div>
 
   <script>
-    // =========================================================================
-    // Configuration & Schema (matched to Holy Bible Coptic -> txt tab)
-    // =========================================================================
-    const DEFAULT_SHEET_ID = "1eLKUPSYNvvYBlJJMWjeSm0zNY5aJloUDwmQrDOfB13Y";
-    const DEFAULT_SHEET_TAB = "txt";
-    const CFG_KEY = "joshua_workbench_cfg_v1";
-    const REV_KEY = "joshua_revisions_v1";
+    const SHEET_ID = "1eLKUPSYNvvYBlJJMWjeSm0zNY5aJloUDwmQrDOfB13Y";
+    const SHEET_NAME = "txt";
+    const STORAGE_KEY = "joshua_revisions_v2";
+    const WEBHOOK_KEY = "joshua_webhook_v1";
 
     const LANG_COLS = [
       "Titles", "Greek", "Coptic S", "Coptic B", "Ar Jesuit", "Arabic SVD",
       "English Brenton", "latin trans", "old Arabic", "other dialects",
       "Fayyumic", "Akhmimic", "Lycopolitan", "Mesokemic", "Dialect P", "Old Bohairic"
     ];
-
     const SOURCE_COLS = [
       "digital sources", "coptot", "coptic bible app", "remenkimi", "group FB",
       "my trials", "physical sources", "screencshots", "transcription",
       "SVD comment", "JAB comment", "TSK", "Fathers' understanding",
       "Tr. Ar", "Tr. En", "discussion", "notes", "comments"
     ];
-
-    const CORE_LANGS = new Set(["Coptic S", "Coptic B", "Greek", "Ar Jesuit", "English Brenton"]);
+    const CORE_LANGS = new Set(["Titles", "Coptic S", "Coptic B", "Greek", "Ar Jesuit", "English Brenton"]);
     const RTL_COLS = new Set(["Ar Jesuit", "Arabic SVD", "old Arabic", "Tr. Ar"]);
-    const COPTIC_COLS = new Set(["Coptic S", "Coptic B", "Fayyumic", "Akhmimic", "Lycopolitan", "Mesokemic", "Dialect P", "Old Bohairic", "other dialects"]);
-
-    const SAMPLE_JOSHUA_ROWS = [
-      {
-        Book: "Joshua", Chapter: "1", Verse: "1",
-        Titles: "The Lord's Command to Joshua",
-        Greek: "Καὶ ἐγένετο μετὰ τὴν τελευτὴν Μωυσῆ εἶπεν κύριος τῷ Ἰησοῦ υἱῷ Ναυη...",
-        "Coptic S": "ⲁⲥϣⲱⲡⲉ ⲇⲉ ⲙⲛⲛⲥⲁ ⲡⲙⲟⲩ ⲙⲙⲱⲩⲥⲏⲥ ⲡⲉϫⲉ ⲡϫⲟⲉⲓⲥ ⲛⲓⲏⲥⲟⲩⲥ ⲡϣⲏⲣⲉ ⲛⲛⲁⲩⲏ ¶",
-        "Coptic B": "Ⲟⲩⲟϩ ⲁⲥϣⲱⲡⲓ ⲙⲉⲛⲉⲛⲥⲁ ⲡⲙⲟⲩ ⲙⲙⲱⲩⲥⲏⲥ ⲡⲉϫⲉ ⲡϭⲟⲓⲥ ⲛⲓⲏⲥⲟⲩ ⲡϣⲏⲣⲓ ⲛⲛⲁⲩⲏ ¶",
-        "Ar Jesuit": "وكان بعد موت موسى أن قال الرب ليشوع بن نون...",
-        "English Brenton": "And it came to pass after the death of Moses, that the Lord spoke to Joshua...",
-        "digital sources": "https://coptot.manuscript-project.org/",
-        screencshots: "https://placehold.co/800x360/1e293b/e2e8f0?text=Joshua+1:1+Coptic+Source+Screenshot",
-        notes: "Sample fallback row — replace by publishing/sharing the Google Sheet or using Apps Script."
-      },
-      {
-        Book: "Joshua", Chapter: "1", Verse: "2",
-        Titles: "",
-        Greek: "Μωυσῆς ὁ θεράπων μου τετελεύτηκεν· νῦν οὖν ἀναστὰς διάβηθι τὸν Ιορδανην...",
-        "Coptic S": "ⲙⲱⲩⲥⲏⲥ ⲡⲁϩⲙϩⲁⲗ ⲁϥⲙⲟⲩ ⲧⲉⲛⲟⲩ ϭⲉ ⲧⲱⲟⲩⲛ ⲛⲅϫⲓⲟⲟⲣ ⲙⲡⲓⲟⲣⲇⲁⲛⲏⲥ ¶",
-        "Coptic B": "ⲙⲱⲩⲥⲏⲥ ⲡⲁⲁⲗⲟⲩ ⲁϥⲙⲟⲩ ϯⲛⲟⲩ ⲟⲩⲛ ⲧⲱⲛⲕ ⲟⲩⲟϩ ⲙⲁϣⲉ ⲛⲁⲕ ⲉϫⲱⲣ ⲙⲡⲓⲟⲣⲇⲁⲛⲏⲥ ¶",
-        "Ar Jesuit": "موسى عبدي قد مات، فالآن قم واعبر هذا الأردن...",
-        "English Brenton": "Moses my servant is dead; now therefore rise, go over this Jordan...",
-        "digital sources": "https://remenkimi.com/",
-        notes: "Pilcrow marker present at end of verse."
-      },
-      {
-        Book: "Joshua", Chapter: "2", Verse: "1",
-        Titles: "Spies Sent to Jericho",
-        Greek: "Καὶ ἀπέστειλεν Ἰησοῦς υἱὸς Ναυη ἐκ Σαττιν δύο νεανίσκους κατασκοπεῦσαι...",
-        "Coptic S": "ⲁϥϫⲟⲟⲩ ⲇⲉ ⲛϭⲓ ⲓⲏⲥⲟⲩⲥ ⲡϣⲏⲣⲉ ⲛⲛⲁⲩⲏ ⲉⲃⲟⲗ ϩⲛⲥⲁⲧⲧⲓⲛ ⲛⲥⲛⲁⲩ ⲛϩⲣϣⲓⲣⲉ ¶",
-        "Coptic B": "ⲁϥⲟⲩⲱⲣⲡ ⲇⲉ ⲛϭⲓ ⲓⲏⲥⲟⲩⲥ ⲡϣⲏⲣⲓ ⲛⲛⲁⲩⲏ ⲉⲃⲟⲗ ϧⲉⲛⲥⲁⲧⲧⲓⲛ ⲛⲕⲟⲩϫⲓ ⲛⲁⲗⲱⲟⲩⲓ ¶",
-        "English Brenton": "And Joshua the son of Nun sent from Sattin two young men to spy out...",
-        "screencshots": "https://placehold.co/800x360/0f172a/67e8f9?text=Joshua+2:1+Manuscript+Plate"
-      }
-    ];
-
-    // =========================================================================
-    // Application State
-    // =========================================================================
-    let cfg = {
-      sheetId: DEFAULT_SHEET_ID,
-      sheetTab: DEFAULT_SHEET_TAB,
-      webhookUrl: ""
-    };
-    try {
-      const savedCfg = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
-      if (savedCfg && savedCfg.sheetId) cfg = { ...cfg, ...savedCfg };
-    } catch (_) {}
 
     let rows = [];
     let chapters = [];
     let currentChapter = null;
     let viewMode = "continuous";
-    let activeCols = new Set([...CORE_LANGS, "Titles", "screencshots", "digital sources"]);
-    let revisions = [];
-    try {
-      revisions = JSON.parse(localStorage.getItem(REV_KEY) || "[]");
-    } catch (_) {}
+    let activeCols = new Set([...CORE_LANGS, "screencshots", "digital sources"]);
+    let revisions = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
 
     const $ = (id) => document.getElementById(id);
 
-    // =========================================================================
-    // UI Helpers
-    // =========================================================================
-    function showToast(msg, type = "info") {
-      const banner = $("toastBanner");
-      const text = $("toastText");
-      const styles = {
-        info: "bg-sky-500/10 border-sky-500/40 text-sky-200",
-        success: "bg-emerald-500/10 border-emerald-500/40 text-emerald-200",
-        warn: "bg-amber-500/10 border-amber-500/40 text-amber-200",
-        error: "bg-rose-500/10 border-rose-500/40 text-rose-200"
-      };
-      banner.className = `rounded-xl border px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3 ${styles[type] || styles.info}`;
-      text.textContent = msg;
-      banner.classList.remove("hidden");
+    function setStatus(msg, cls = "status") {
+      const el = $("statusText");
+      el.textContent = msg;
+      el.className = `status ${cls}`;
     }
 
-    function setStatus(msg, state = "loading") {
-      $("statusText").textContent = msg;
-      const dot = $("statusDot");
-      dot.className = "w-2 h-2 rounded-full " + (
-        state === "ok" ? "bg-emerald-400" :
-        state === "warn" ? "bg-amber-400" :
-        state === "error" ? "bg-rose-400" : "bg-sky-400 animate-pulse"
-      );
-      $("openSheetLink").href = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(cfg.sheetId)}/edit?gid=0#gid=0`;
+    function normKey(k) {
+      return String(k || "").replace(/\s+/g, " ").trim().toLowerCase();
     }
 
-    function escapeHtml(s) {
-      return String(s ?? "").replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    function buildAppsScriptTemplate() {
-      return `function doPost(e) {
-  const ss = SpreadsheetApp.openById("${cfg.sheetId}");
-  let sh = ss.getSheetByName("Joshua_Revisions");
-  if (!sh) {
-    sh = ss.insertSheet("Joshua_Revisions");
-    sh.appendRow(["Timestamp", "Book", "Chapter", "Verse", "Column", "Before", "After", "Note"]);
-  }
-  const d = JSON.parse(e.postData.contents);
-  sh.appendRow([
-    d.timestamp || new Date().toISOString(),
-    d.book || "Joshua",
-    d.chapter || "",
-    d.verse || "",
-    d.column || "",
-    d.before || "",
-    d.after || "",
-    d.note || ""
-  ]);
-  return ContentService.createTextOutput("OK").setMimeType(ContentService.MimeType.TEXT);
-}`;
-    }
-
-    // =========================================================================
-    // Google Sheets Loading (gviz JSONP -> CSV export fallback -> Sample)
-    // =========================================================================
-    function loadSheet() {
-      setStatus(`Syncing ${cfg.sheetTab} tab (Joshua)…`, "loading");
-      let fallbackUsed = false;
-
-      function runGvizQuery(includeFilter, onEmptyOrError) {
-        const cbName = "gvizJoshCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-        const script = document.createElement("script");
-        let settled = false;
-
-        const timer = setTimeout(() => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          onEmptyOrError();
-        }, 8000);
-
-        function cleanup() {
-          clearTimeout(timer);
-          delete window[cbName];
-          if (script.parentNode) script.parentNode.removeChild(script);
-        }
-
-        window[cbName] = (resp) => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          try {
-            if (!resp || resp.status === "error" || !resp.table || !Array.isArray(resp.table.rows)) {
-              onEmptyOrError();
-              return;
-            }
-            const parsed = parseGvizTable(resp.table);
-            const joshuaCount = parsed.filter((r) => isJoshuaRow(r)).length;
-            if (includeFilter && joshuaCount === 0) {
-              onEmptyOrError();
-              return;
-            }
-            ingestRows(parsed, includeFilter ? `Live Sheet (${cfg.sheetTab} · filtered)` : `Live Sheet (${cfg.sheetTab})`);
-          } catch (_) {
-            onEmptyOrError();
-          }
-        };
-
-        const params = new URLSearchParams({
-          sheet: cfg.sheetTab,
-          headers: "1",
-          tqx: `responseHandler:${cbName}`
-        });
-        if (includeFilter) {
-          params.set("tq", "select * where lower(Col1) contains 'joshua'");
-        }
-        script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(cfg.sheetId)}/gviz/tq?${params.toString()}`;
-        script.onerror = () => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          onEmptyOrError();
-        };
-        document.body.appendChild(script);
-      }
-
-      runGvizQuery(true, () => {
-        if (fallbackUsed) return;
-        fallbackUsed = true;
-        runGvizQuery(false, () => {
-          tryCsvFallback();
-        });
-      });
-    }
-
-    function normalizeHeaderKey(raw, idx) {
-      const cleaned = String(raw || "").replace(/\s+/g, " ").trim();
-      const low = cleaned.toLowerCase();
-      if (!low) {
-        if (idx === 0) return "Book";
-        if (idx === 1) return "Chapter";
-        if (idx === 2) return "Verse";
-        return `col_${idx}`;
-      }
-      if (low === "book") return "Book";
-      if (low === "chapter" || low === "ch") return "Chapter";
-      if (low === "verse" || low === "v") return "Verse";
-      if (low === "titles" || low === "title") return "Titles";
-      if (low === "screencshots" || low === "screenshots" || low === "screenshot") return "screencshots";
-      if (low === "coptic s" || low === "sahidic") return "Coptic S";
-      if (low === "coptic b" || low === "bohairic") return "Coptic B";
-      if (low === "ar jesuit") return "Ar Jesuit";
-      if (low === "arabic svd") return "Arabic SVD";
-      if (low === "english brenton") return "English Brenton";
-      return cleaned;
-    }
-
-    function extractCellValue(cell) {
-      if (!cell || typeof cell !== "object") return "";
-      const v = cell.v !== undefined && cell.v !== null ? String(cell.v) : "";
-      const f = cell.f !== undefined && cell.f !== null ? String(cell.f) : "";
-      if (f && (!v || v.startsWith("Date("))) return f;
-      return v || f;
-    }
-
-    function parseGvizTable(table) {
-      const rawCols = (table.cols || []).map((c, idx) => normalizeHeaderKey(c && (c.label || c.id), idx));
-      const rowsOut = [];
-
-      (table.rows || []).forEach((r, rowIdx) => {
-        const cells = (r && r.c) || [];
-        const obj = {};
-        const maxLen = Math.max(rawCols.length, cells.length);
-        for (let i = 0; i < maxLen; i++) {
-          const key = rawCols[i] || normalizeHeaderKey("", i);
-          const val = extractCellValue(cells[i]);
-          if (obj[key] === undefined || obj[key] === "") {
-            obj[key] = val;
-          }
-          obj[`col_${i}`] = val;
-        }
-        // Detect if row 0 is actually a duplicate header row
-        const bookVal = String(obj.Book ?? obj.col_0 ?? "").trim();
-        if (rowIdx === 0 && bookVal.toLowerCase() === "book") {
-          return;
-        }
-        if (obj.Book === undefined && obj.col_0 !== undefined) obj.Book = obj.col_0;
-        if (obj.Chapter === undefined && obj.col_1 !== undefined) obj.Chapter = obj.col_1;
-        if (obj.Verse === undefined && obj.col_2 !== undefined) obj.Verse = obj.col_2;
-        rowsOut.push(obj);
-      });
-
-      // Fallback alias matching for case-insensitive column lookups
-      return rowsOut.map((r) => {
-        const lowerMap = {};
-        Object.keys(r).forEach((k) => { lowerMap[k.toLowerCase()] = r[k]; });
-        const merged = { ...r };
-        [...LANG_COLS, ...SOURCE_COLS, "Book", "Chapter", "Verse"].forEach((col) => {
-          if (merged[col] === undefined && lowerMap[col.toLowerCase()] !== undefined) {
-            merged[col] = lowerMap[col.toLowerCase()];
-          }
-        });
-        return merged;
-      });
-    }
-
-    function isJoshuaRow(r) {
-      const book = String(r.Book ?? r.col_0 ?? "").trim().toLowerCase();
-      return book === "joshua" || book.includes("joshua") || book.includes("ⲓⲏⲥⲟⲩ");
-    }
-
-    async function tryCsvFallback() {
-      const urls = [
-        `https://docs.google.com/spreadsheets/d/${encodeURIComponent(cfg.sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(cfg.sheetTab)}`,
-        `https://docs.google.com/spreadsheets/d/${encodeURIComponent(cfg.sheetId)}/export?format=csv&gid=0&sheet=${encodeURIComponent(cfg.sheetTab)}`
-      ];
-      for (const url of urls) {
-        try {
-          const res = await fetch(url);
-          if (!res.ok) continue;
-          const csvText = await res.text();
-          if (/<!doctype html|<html/i.test(csvText)) continue;
-          const parsed = parseCsv(csvText);
-          if (parsed.length) {
-            ingestRows(parsed, `CSV Export (${cfg.sheetTab})`);
-            return;
-          }
-        } catch (_) {}
-      }
-      ingestRows(SAMPLE_JOSHUA_ROWS, "Sample Fallback (Sheet private or restricted)");
-      setStatus("Sheet restricted — showing sample Joshua data", "warn");
-      showToast(
-        "Could not read the Google Sheet directly (it may be private or require 'Anyone with the link can view'). Sample Joshua rows are loaded so you can test all features, or upload CSV/JSON.",
-        "warn"
-      );
-    }
-
-    function parseCsv(text) {
-      const rowsOut = [];
+    // RFC-4180 CSV parser supporting quoted newlines
+    function parseCSV(text) {
+      const out = [];
       let row = [];
-      let cur = "";
+      let cell = "";
       let inQuotes = false;
       for (let i = 0; i < text.length; i++) {
         const ch = text[i];
         const next = text[i + 1];
         if (inQuotes) {
-          if (ch === '"' && next === '"') { cur += '"'; i++; }
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
           else if (ch === '"') { inQuotes = false; }
-          else { cur += ch; }
+          else { cell += ch; }
         } else {
           if (ch === '"') { inQuotes = true; }
-          else if (ch === ",") { row.push(cur); cur = ""; }
-          else if (ch === "\n" || (ch === "\r" && next === "\n")) {
-            row.push(cur);
-            rowsOut.push(row);
-            row = [];
-            cur = "";
-            if (ch === "\r") i++;
-          } else { cur += ch; }
+          else if (ch === ",") { row.push(cell); cell = ""; }
+          else if (ch === "\r" && next === "\n") { row.push(cell); out.push(row); row = []; cell = ""; i++; }
+          else if (ch === "\n" || ch === "\r") { row.push(cell); out.push(row); row = []; cell = ""; }
+          else { cell += ch; }
         }
       }
-      if (cur.length || row.length) { row.push(cur); rowsOut.push(row); }
-      if (!rowsOut.length) return [];
-      const headers = rowsOut[0].map((h, i) => normalizeHeaderKey(h, i));
-      return rowsOut.slice(1).filter((r) => r.some((c) => String(c || "").trim() !== "")).map((r) => {
+      if (cell.length || row.length) { row.push(cell); out.push(row); }
+      if (!out.length) return [];
+      const headers = out[0].map(h => h.trim());
+      return out.slice(1).map(r => {
         const obj = {};
-        headers.forEach((h, i) => { obj[h] = r[i] ?? ""; });
+        headers.forEach((h, idx) => { obj[h || `col_${idx}`] = r[idx] ?? ""; });
         return obj;
       });
     }
 
-    function ingestRows(allRows, sourceLabel) {
-      const joshuaRows = allRows.filter((r) => isJoshuaRow(r));
-      rows = joshuaRows.length ? joshuaRows : allRows;
+    function getField(row, colName) {
+      if (row[colName] !== undefined) return row[colName];
+      const target = normKey(colName);
+      for (const k of Object.keys(row)) {
+        if (normKey(k) === target) return row[k];
+      }
+      return "";
+    }
 
+    async function loadSheet() {
+      setStatus("Fetching full txt CSV…");
+      const csvUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+      try {
+        const res = await fetch(csvUrl, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        if (text.trim().startsWith("<!DOCTYPE") || text.trim().startsWith("<html")) {
+          throw new Error("Sheet is not publicly readable via CSV.");
+        }
+        ingestRows(parseCSV(text));
+        return;
+      } catch (err) {
+        setStatus("CSV fetch blocked; trying gviz JSONP…", "warn");
+        loadSheetJSONP();
+      }
+    }
+
+    function loadSheetJSONP() {
+      const cbName = "gvizCb_" + Date.now();
+      const script = document.createElement("script");
+      window[cbName] = (resp) => {
+        try {
+          const cols = (resp.table.cols || []).map(c => (c.label || c.id || "").trim());
+          const parsed = (resp.table.rows || []).map(r => {
+            const obj = {};
+            cols.forEach((col, i) => {
+              const cell = r.c && r.c[i];
+              obj[col || `col_${i}`] = cell ? (cell.v ?? "") : "";
+            });
+            return obj;
+          });
+          ingestRows(parsed);
+        } finally {
+          delete window[cbName];
+          script.remove();
+        }
+      };
+      script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(SHEET_NAME)}&tqx=responseHandler:${cbName}`;
+      script.onerror = () => {
+        script.remove();
+        setStatus("Sheet blocked/private — upload CSV or JSON from the txt tab.", "warn");
+      };
+      document.body.appendChild(script);
+    }
+
+    function ingestRows(allRows) {
+      rows = allRows.filter(r => normKey(getField(r, "Book")) === "joshua");
       const seen = new Set();
       chapters = [];
       for (const r of rows) {
-        const ch = String(r.Chapter ?? r.col_1 ?? "1").trim() || "1";
-        if (!seen.has(ch)) {
+        const ch = String(getField(r, "Chapter") ?? "").trim();
+        if (ch !== "" && !seen.has(ch)) {
           seen.add(ch);
           chapters.push(ch);
         }
       }
       chapters.sort((a, b) => {
-        const na = Number(a);
-        const nb = Number(b);
-        const aNum = Number.isFinite(na) && a.trim() !== "";
-        const bNum = Number.isFinite(nb) && b.trim() !== "";
-        if (aNum && bNum) return na - nb;
-        if (aNum && !bNum) return -1;
-        if (!aNum && bNum) return 1;
+        if (a === "t") return -1;
+        if (b === "t") return 1;
+        const na = Number(a), nb = Number(b);
+        if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
         return a.localeCompare(b);
       });
-
-      $("bookStats").textContent = `${rows.length} verses · ${chapters.length} ch`;
       renderChapterButtons();
       if (chapters.length) {
-        const firstNumeric = chapters.find((c) => Number.isFinite(Number(c)) && c.trim() !== "");
-        const preferred = chapters.includes(currentChapter)
-          ? currentChapter
-          : (firstNumeric || chapters[0]);
-        selectChapter(preferred);
-      }
-      const isSample = sourceLabel.includes("Sample");
-      setStatus(`${sourceLabel}: ${rows.length} rows`, isSample ? "warn" : "ok");
-      if (!isSample) {
-        showToast(`Synced ${rows.length} Joshua rows across ${chapters.length} chapters from ${sourceLabel}.`, "success");
+        const defaultCh = chapters.includes("1") ? "1" : chapters[0];
+        selectChapter(defaultCh);
+        setStatus(`Loaded ${rows.length} Joshua rows (${chapters.length} chapters)`, "ok");
+      } else {
+        $("viewer").innerHTML = `<p class="warn">No rows with Book = "Joshua" found in the loaded data.</p>`;
+        setStatus("0 Joshua rows matched", "warn");
       }
     }
 
-    // =========================================================================
-    // Rendering Checkboxes, Chapters, Viewer & Sources
-    // =========================================================================
-    function renderCheckboxes() {
-      const renderList = (elId, cols) => {
-        const wrap = $(elId);
-        wrap.innerHTML = "";
-        cols.forEach((col) => {
-          const label = document.createElement("label");
-          label.className = "flex items-center gap-1.5 text-[11px] text-slate-300 bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800/80 rounded-lg px-2 py-1.5 cursor-pointer select-none";
-          const cb = document.createElement("input");
-          cb.type = "checkbox";
-          cb.checked = activeCols.has(col);
-          cb.className = "accent-sky-400 rounded";
-          cb.addEventListener("change", () => {
-            if (cb.checked) activeCols.add(col);
-            else activeCols.delete(col);
-            renderViewer();
-          });
-          const span = document.createElement("span");
-          span.className = "truncate";
-          span.textContent = col;
-          label.append(cb, span);
-          wrap.append(label);
+    function renderCheckboxGroup(containerId, colList) {
+      const el = $(containerId);
+      el.innerHTML = "";
+      colList.forEach(col => {
+        const label = document.createElement("label");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = activeCols.has(col);
+        cb.addEventListener("change", () => {
+          if (cb.checked) activeCols.add(col);
+          else activeCols.delete(col);
+          renderViewer();
         });
-      };
-      renderList("langCheckboxes", LANG_COLS);
-      renderList("sourceCheckboxes", SOURCE_COLS);
+        label.append(cb, document.createTextNode(col));
+        el.append(label);
+      });
     }
 
     function renderChapterButtons() {
       const wrap = $("chapterButtons");
       wrap.innerHTML = "";
-      chapters.forEach((ch) => {
+      chapters.forEach(ch => {
         const btn = document.createElement("button");
         btn.type = "button";
-        const active = ch === currentChapter;
-        btn.className = `py-1.5 rounded-lg text-xs font-medium border transition ${
-          active
-            ? "bg-sky-500 text-slate-950 border-sky-400 font-semibold"
-            : "bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600 hover:text-white"
-        }`;
+        btn.className = "chapter-btn" + (ch === currentChapter ? " active" : "");
         btn.textContent = ch;
         btn.onclick = () => selectChapter(ch);
         wrap.append(btn);
@@ -732,199 +484,144 @@
     function selectChapter(ch) {
       currentChapter = ch;
       renderChapterButtons();
-      populateRevisionSelectors();
       renderViewer();
+      populateRevisionSelectors();
     }
 
     function extractUrls(text) {
-      return String(text || "").match(/https?:\/\/[^\s,|"'<>]+/g) || [];
+      return String(text || "").match(/https?:\/\/[^\s,;|]+/g) || [];
     }
 
     function isImageUrl(url) {
-      return /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(url) || url.includes("placehold.co");
+      return /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(url);
     }
 
-    function buildSourcesStrip(row, verseLabel) {
-      const items = [];
+    function buildSourcesStrip(row) {
+      const strip = document.createElement("div");
+      strip.className = "sources-strip";
+      let hasAny = false;
       for (const col of SOURCE_COLS) {
         if (!activeCols.has(col)) continue;
-        const val = String(row[col] || "").trim();
+        const val = String(getField(row, col) || "").trim();
         if (!val) continue;
         const urls = extractUrls(val);
         if (urls.length) {
-          urls.forEach((u) => items.push({ col, url: u, isImg: isImageUrl(u) }));
-        } else if (["notes", "comments", "discussion", "SVD comment", "JAB comment", "TSK", "Fathers' understanding"].includes(col)) {
-          items.push({ col, text: val, isImg: false });
+          urls.forEach(u => {
+            hasAny = true;
+            if (isImageUrl(u)) {
+              const img = document.createElement("img");
+              img.src = u;
+              img.alt = col;
+              img.title = `${col}: ${u}`;
+              img.onclick = (e) => {
+                e.stopPropagation();
+                $("lightboxImg").src = u;
+                $("lightbox").classList.add("open");
+              };
+              strip.append(img);
+            } else {
+              const a = document.createElement("a");
+              a.href = u;
+              a.target = "_blank";
+              a.rel = "noopener";
+              a.textContent = `${col} ↗`;
+              strip.append(a);
+            }
+          });
         }
       }
-      if (!items.length) return null;
-
-      const wrap = document.createElement("div");
-      wrap.className = "mt-3 pt-3 border-t border-slate-800/80 flex flex-wrap items-start gap-2.5";
-
-      items.forEach((it) => {
-        if (it.isImg) {
-          const card = document.createElement("button");
-          card.type = "button";
-          card.className = "group relative rounded-xl overflow-hidden border border-slate-700 hover:border-sky-400 transition text-left";
-          card.onclick = () => openLightbox(it.url, `Ch ${currentChapter}:${verseLabel} — ${it.col}`);
-          const img = document.createElement("img");
-          img.src = it.url;
-          img.alt = `${it.col} screenshot`;
-          img.className = "h-24 w-auto object-cover block";
-          img.onerror = () => { card.style.display = "none"; };
-          const tag = document.createElement("span");
-          tag.className = "block px-2 py-1 text-[10px] bg-slate-950/90 text-sky-300";
-          tag.textContent = `${it.col} (click to zoom)`;
-          card.append(img, tag);
-          wrap.append(card);
-        } else if (it.url) {
-          const a = document.createElement("a");
-          a.href = it.url;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          a.className = "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs bg-slate-950 hover:bg-slate-800 border border-slate-700 text-sky-300 transition";
-          a.textContent = `${it.col} ↗`;
-          wrap.append(a);
-        } else {
-          const note = document.createElement("div");
-          note.className = "px-2.5 py-1.5 rounded-lg text-xs bg-slate-950/80 border border-slate-800 text-slate-300 max-w-md";
-          note.innerHTML = `<span class="text-teal-300 font-medium">${escapeHtml(it.col)}:</span> ${escapeHtml(it.text)}`;
-          wrap.append(note);
-        }
-      });
-
-      return wrap;
+      return hasAny ? strip : null;
     }
 
-    function colFontClass(col) {
-      if (RTL_COLS.has(col)) return "font-arabic text-right";
-      if (COPTIC_COLS.has(col)) return "font-coptic";
-      return "";
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
     }
 
     function renderViewer() {
-      const query = ($("searchInput").value || "").trim().toLowerCase();
-      let chRows = rows.filter((r) => String(r.Chapter ?? "1").trim() === currentChapter);
-      if (query) {
-        chRows = chRows.filter((r) =>
-          Object.values(r).some((v) => String(v || "").toLowerCase().includes(query))
-        );
-      }
+      const q = normKey($("searchInput").value);
+      const chRows = rows.filter(r => {
+        if (String(getField(r, "Chapter") ?? "").trim() !== currentChapter) return false;
+        if (!q) return true;
+        return Object.values(r).some(v => normKey(v).includes(q));
+      });
 
-      $("chapterHeading").textContent = `Joshua — Chapter ${currentChapter || "—"}`;
-      $("chapterSubheading").textContent = `${chRows.length} verse(s) shown · Mode: ${viewMode === "continuous" ? "Continuous (¶)" : "Verse-Separated"}`;
-
+      $("chapterHeading").textContent = `Joshua — Chapter ${currentChapter}`;
+      $("verseCount").textContent = `${chRows.length} verse(s)`;
       const viewer = $("viewer");
       viewer.innerHTML = "";
 
-      if (!chRows.length) {
-        viewer.innerHTML = `<div class="text-sm text-slate-400 py-8 text-center">No verses match the current chapter/filter.</div>`;
-        return;
-      }
-
       if (viewMode === "continuous") {
-        const selectedLangs = LANG_COLS.filter((c) => activeCols.has(c));
-        selectedLangs.forEach((col) => {
+        const selectedLangs = LANG_COLS.filter(c => activeCols.has(c));
+        selectedLangs.forEach(col => {
           const parts = chRows
-            .map((r) => ({ v: r.Verse, txt: String(r[col] || "").trim() }))
-            .filter((x) => x.txt);
+            .map(r => ({ v: getField(r, "Verse"), txt: String(getField(r, col) || "").trim() }))
+            .filter(x => x.txt);
           if (!parts.length) return;
-
-          const hasPilcrow = parts.some((p) => p.txt.includes("¶"));
           const block = document.createElement("div");
-          block.className = "rounded-xl bg-slate-950/75 border border-slate-800 p-4";
-          const header = document.createElement("div");
-          header.className = "flex items-center justify-between text-[11px] uppercase tracking-wider text-sky-400 mb-2";
-          header.innerHTML = `<span>${escapeHtml(col)}</span><span>${hasPilcrow ? "¶ detected" : "joined with ¶"}</span>`;
-
-          const body = document.createElement("div");
-          body.className = `text-sm sm:text-base leading-relaxed text-slate-100 ${colFontClass(col)}`;
-          body.dir = RTL_COLS.has(col) ? "rtl" : "ltr";
-          body.innerHTML = parts
-            .map((p) => `<button type="button" data-v="${escapeHtml(String(p.v))}" data-c="${escapeHtml(col)}" class="jump-rev inline-flex items-center px-1.5 py-0.5 mr-1 rounded bg-sky-500/15 text-sky-300 text-xs hover:bg-sky-500/30">${escapeHtml(String(p.v))}</button>${escapeHtml(p.txt)}`)
-            .join(hasPilcrow ? " " : " <span class='text-teal-400 font-semibold mx-1'>¶</span> ");
-
-          block.append(header, body);
+          block.className = "continuous-block" + (RTL_COLS.has(col) ? " rtl" : "");
+          const hasPilcrow = parts.some(p => p.txt.includes("¶"));
+          const joined = parts
+            .map(p => `<span style="color:var(--accent-2);font-size:0.8rem;">[${escapeHtml(p.v)}]</span> ${escapeHtml(p.txt)}`)
+            .join(hasPilcrow ? " " : " ¶ ");
+          block.innerHTML = `<div class="field-label">${escapeHtml(col)}</div><div>${joined}</div>`;
           viewer.append(block);
         });
-
-        chRows.forEach((r) => {
-          const strip = buildSourcesStrip(r, r.Verse);
+        chRows.forEach(r => {
+          const strip = buildSourcesStrip(r);
           if (strip) {
-            const label = document.createElement("span");
-            label.className = "text-xs font-semibold text-slate-400 mr-2 self-center";
-            label.textContent = `v.${r.Verse}`;
+            const label = document.createElement("div");
+            label.className = "field-label";
+            label.textContent = `Verse ${getField(r, "Verse")} sources`;
             strip.prepend(label);
             viewer.append(strip);
           }
         });
       } else {
-        chRows.forEach((r) => {
-          const card = document.createElement("article");
-          card.className = "rounded-xl bg-slate-950/75 border border-slate-800 p-4";
-
-          const top = document.createElement("div");
-          top.className = "flex items-center justify-between mb-3";
-          top.innerHTML = `<span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30">Verse ${escapeHtml(String(r.Verse))}</span>`;
-          card.append(top);
+        chRows.forEach(r => {
+          const rowEl = document.createElement("div");
+          rowEl.className = "verse-row";
+          const meta = document.createElement("div");
+          meta.className = "verse-meta";
+          meta.innerHTML = `<span>Verse ${escapeHtml(getField(r, "Verse"))}</span>`;
+          rowEl.append(meta);
 
           const grid = document.createElement("div");
-          grid.className = "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5";
-
-          [...LANG_COLS, ...SOURCE_COLS].forEach((col) => {
+          grid.className = "field-grid";
+          [...LANG_COLS, ...SOURCE_COLS].forEach(col => {
             if (!activeCols.has(col)) return;
-            const val = String(r[col] || "").trim();
+            const val = String(getField(r, col) || "").trim();
             if (!val) return;
             const box = document.createElement("div");
-            box.className = "rounded-lg bg-slate-900/90 border border-slate-800 p-2.5 cursor-pointer hover:border-sky-500/50 transition";
-            box.title = "Click to load into Revision Editor";
-            box.onclick = () => loadIntoEditor(String(r.Verse), col);
-            box.innerHTML = `
-              <div class="text-[10px] uppercase tracking-wider text-slate-400 mb-1">${escapeHtml(col)}</div>
-              <div class="text-sm text-slate-100 ${colFontClass(col)}" dir="${RTL_COLS.has(col) ? "rtl" : "ltr"}">${escapeHtml(val)}</div>
-            `;
+            box.className = "field-box" + (RTL_COLS.has(col) ? " rtl" : "");
+            box.innerHTML = `<div class="field-label">${escapeHtml(col)}</div><div>${escapeHtml(val)}</div>`;
             grid.append(box);
           });
-          card.append(grid);
+          rowEl.append(grid);
 
-          const strip = buildSourcesStrip(r, r.Verse);
-          if (strip) card.append(strip);
-          viewer.append(card);
+          const strip = buildSourcesStrip(r);
+          if (strip) rowEl.append(strip);
+          viewer.append(rowEl);
         });
       }
-
-      viewer.querySelectorAll(".jump-rev").forEach((btn) => {
-        btn.addEventListener("click", () => loadIntoEditor(btn.dataset.v, btn.dataset.c));
-      });
     }
 
-    function openLightbox(url, caption) {
-      $("lightboxImg").src = url;
-      $("lightboxCaption").textContent = caption;
-      $("lightbox").classList.remove("hidden");
-      $("lightbox").classList.add("flex");
-    }
-
-    // =========================================================================
-    // Revision Editor & Book Log
-    // =========================================================================
     function populateRevisionSelectors() {
-      const chRows = rows.filter((r) => String(r.Chapter ?? "1").trim() === currentChapter);
+      const chRows = rows.filter(r => String(getField(r, "Chapter") ?? "").trim() === currentChapter);
       const vSel = $("revVerseSelect");
-      const prevV = vSel.value;
       vSel.innerHTML = "";
-      chRows.forEach((r) => {
+      chRows.forEach(r => {
+        const v = String(getField(r, "Verse") ?? "");
         const opt = document.createElement("option");
-        opt.value = String(r.Verse);
-        opt.textContent = `Verse ${r.Verse}`;
+        opt.value = v;
+        opt.textContent = `Verse ${v}`;
         vSel.append(opt);
       });
-      if ([...vSel.options].some((o) => o.value === prevV)) vSel.value = prevV;
 
       const cSel = $("revColSelect");
       if (!cSel.options.length) {
-        [...LANG_COLS, ...SOURCE_COLS].forEach((col) => {
+        [...LANG_COLS, ...SOURCE_COLS].forEach(col => {
           const opt = document.createElement("option");
           opt.value = col;
           opt.textContent = col;
@@ -935,220 +632,150 @@
       syncBeforeText();
     }
 
-    function loadIntoEditor(verse, col) {
-      $("revVerseSelect").value = verse;
-      if ([...$("revColSelect").options].some((o) => o.value === col)) {
-        $("revColSelect").value = col;
-      }
-      syncBeforeText();
-      $("afterText").value = $("beforeText").value;
-      $("afterText").focus();
-      $("revStatus").textContent = `Loaded Ch ${currentChapter}:${verse} (${col}) into editor.`;
-    }
-
     function syncBeforeText() {
       const v = $("revVerseSelect").value;
       const col = $("revColSelect").value;
-      const row = rows.find((r) => String(r.Chapter ?? "1").trim() === currentChapter && String(r.Verse) === v);
-      $("beforeText").value = row ? String(row[col] || "") : "";
+      const row = rows.find(
+        r => String(getField(r, "Chapter") ?? "").trim() === currentChapter &&
+             String(getField(r, "Verse") ?? "") === v
+      );
+      $("beforeText").value = row ? String(getField(row, col) || "") : "";
     }
 
     function renderRevisions() {
       const tb = $("revisionsBody");
-      $("revCount").textContent = String(revisions.length);
       tb.innerHTML = "";
-      revisions.slice().reverse().forEach((item) => {
+      revisions.slice().reverse().forEach(item => {
         const tr = document.createElement("tr");
-        tr.className = "hover:bg-slate-800/40";
         tr.innerHTML = `
-          <td class="p-2 text-slate-400 whitespace-nowrap">${escapeHtml(String(item.timestamp || "").slice(0, 19).replace("T", " "))}</td>
-          <td class="p-2 text-sky-300">${escapeHtml(item.chapter)}</td>
-          <td class="p-2 text-sky-300">${escapeHtml(item.verse)}</td>
-          <td class="p-2 text-slate-200 whitespace-nowrap">${escapeHtml(item.column)}</td>
-          <td class="p-2 text-slate-400 max-w-[220px] truncate" title="${escapeHtml(item.before)}">${escapeHtml(item.before)}</td>
-          <td class="p-2 text-emerald-300 max-w-[240px] truncate" title="${escapeHtml(item.after)}">${escapeHtml(item.after)}</td>
-          <td class="p-2 text-slate-400 max-w-[160px] truncate" title="${escapeHtml(item.note)}">${escapeHtml(item.note || "")}</td>
+          <td>${escapeHtml(item.timestamp)}</td>
+          <td>${escapeHtml(item.chapter)}</td>
+          <td>${escapeHtml(item.verse)}</td>
+          <td>${escapeHtml(item.column)}</td>
+          <td>${escapeHtml(item.before)}</td>
+          <td>${escapeHtml(item.after)}</td>
         `;
         tb.append(tr);
       });
     }
 
     function toDelimited(delim = ",") {
-      const headers = ["Timestamp", "Book", "Chapter", "Verse", "Column", "Before", "After", "Note"];
-      const q = (v) => {
-        const s = String(v ?? "").replace(/"/g, '""');
-        return delim === "," ? `"${s}"` : s.replace(/\t/g, " ");
+      const headers = ["Timestamp", "Book", "Chapter", "Verse", "Column", "Before", "After"];
+      const fmt = (v) => {
+        const s = String(v ?? "");
+        if (delim === "\t") return s.replace(/\t/g, " ");
+        return `"${s.replace(/"/g, '""')}"`;
       };
       return [
         headers.join(delim),
-        ...revisions.map((r) => [r.timestamp, "Joshua", r.chapter, r.verse, r.column, r.before, r.after, r.note || ""].map(q).join(delim))
+        ...revisions.map(r => [r.timestamp, "Joshua", r.chapter, r.verse, r.column, r.before, r.after].map(fmt).join(delim))
       ].join("\n");
     }
 
-    // =========================================================================
-    // Event Wiring
-    // =========================================================================
     $("modeContinuous").onclick = () => {
       viewMode = "continuous";
-      $("modeContinuous").className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-500 text-slate-950 transition";
-      $("modeVerses").className = "px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition";
+      $("modeContinuous").classList.add("active");
+      $("modeVerses").classList.remove("active");
       renderViewer();
     };
     $("modeVerses").onclick = () => {
       viewMode = "verses";
-      $("modeVerses").className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-500 text-slate-950 transition";
-      $("modeContinuous").className = "px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition";
+      $("modeVerses").classList.add("active");
+      $("modeContinuous").classList.remove("active");
       renderViewer();
     };
-
     $("reloadBtn").onclick = loadSheet;
-    $("searchInput").oninput = renderViewer;
-    $("toastClose").onclick = () => $("toastBanner").classList.add("hidden");
+    $("searchInput").addEventListener("input", renderViewer);
 
     $("presetCore").onclick = () => {
-      LANG_COLS.forEach((c) => activeCols.delete(c));
-      CORE_LANGS.forEach((c) => activeCols.add(c));
-      activeCols.add("Titles");
-      renderCheckboxes();
+      activeCols = new Set([...CORE_LANGS, "screencshots", "digital sources"]);
+      renderCheckboxGroup("langCheckboxes", LANG_COLS);
+      renderCheckboxGroup("sourceCheckboxes", SOURCE_COLS);
       renderViewer();
     };
-    $("selectAllLangs").onclick = () => { LANG_COLS.forEach((c) => activeCols.add(c)); renderCheckboxes(); renderViewer(); };
-    $("clearLangs").onclick = () => { LANG_COLS.forEach((c) => activeCols.delete(c)); renderCheckboxes(); renderViewer(); };
-    $("selectAllSources").onclick = () => { SOURCE_COLS.forEach((c) => activeCols.add(c)); renderCheckboxes(); renderViewer(); };
-    $("clearSources").onclick = () => { SOURCE_COLS.forEach((c) => activeCols.delete(c)); renderCheckboxes(); renderViewer(); };
+    $("selectAllCols").onclick = () => {
+      activeCols = new Set([...LANG_COLS, ...SOURCE_COLS]);
+      renderCheckboxGroup("langCheckboxes", LANG_COLS);
+      renderCheckboxGroup("sourceCheckboxes", SOURCE_COLS);
+      renderViewer();
+    };
+    $("clearCols").onclick = () => {
+      activeCols.clear();
+      renderCheckboxGroup("langCheckboxes", LANG_COLS);
+      renderCheckboxGroup("sourceCheckboxes", SOURCE_COLS);
+      renderViewer();
+    };
 
     $("revVerseSelect").onchange = syncBeforeText;
     $("revColSelect").onchange = syncBeforeText;
-    $("copyBeforeBtn").onclick = () => { $("afterText").value = $("beforeText").value; $("afterText").focus(); };
 
-    document.querySelectorAll(".insert-sym").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const ta = $("afterText");
-        const sym = btn.dataset.insert;
-        const start = ta.selectionStart ?? ta.value.length;
-        const end = ta.selectionEnd ?? ta.value.length;
-        ta.value = ta.value.slice(0, start) + sym + ta.value.slice(end);
-        ta.focus();
-        ta.setSelectionRange(start + sym.length, start + sym.length);
-      });
+    $("webhookUrl").value = localStorage.getItem(WEBHOOK_KEY) || "";
+    $("webhookUrl").addEventListener("change", () => {
+      localStorage.setItem(WEBHOOK_KEY, $("webhookUrl").value.trim());
     });
 
     $("saveRevisionBtn").onclick = async () => {
       const entry = {
         timestamp: new Date().toISOString(),
-        book: "Joshua",
-        chapter: currentChapter || "1",
-        verse: $("revVerseSelect").value || "",
-        column: $("revColSelect").value || "",
+        chapter: currentChapter,
+        verse: $("revVerseSelect").value,
+        column: $("revColSelect").value,
         before: $("beforeText").value,
-        after: $("afterText").value,
-        note: $("revNote").value.trim()
+        after: $("afterText").value
       };
       revisions.push(entry);
-      localStorage.setItem(REV_KEY, JSON.stringify(revisions));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(revisions));
       renderRevisions();
 
-      if (cfg.webhookUrl) {
+      const webhook = $("webhookUrl").value.trim();
+      if (webhook) {
         try {
-          await fetch(cfg.webhookUrl, {
+          await fetch(webhook, {
             method: "POST",
             mode: "no-cors",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(entry)
+            body: JSON.stringify({ book: "Joshua", ...entry })
           });
-          $("revStatus").textContent = "Saved locally + appended to Google Sheet Joshua_Revisions.";
-          showToast("Revision saved locally and sent to your Apps Script webhook.", "success");
+          $("revStatus").textContent = "Saved locally + sent to Apps Script.";
           return;
-        } catch (_) {
-          $("revStatus").textContent = "Saved locally (webhook unreachable).";
-          showToast("Saved locally, but the Apps Script webhook could not be reached.", "warn");
+        } catch {
+          $("revStatus").textContent = "Saved locally (webhook failed).";
           return;
         }
       }
-      $("revStatus").textContent = "Saved locally. Configure Apps Script webhook in 'Sheet Link & Sync Setup' to auto-append to Sheets.";
-      showToast("Revision recorded in Joshua_Revisions log.", "success");
+      $("revStatus").textContent = "Saved locally to Joshua_Revisions log.";
     };
 
     $("exportCsvBtn").onclick = () => {
       const blob = new Blob([toDelimited(",")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
+      a.href = URL.createObjectURL(blob);
       a.download = "Joshua_Revisions.csv";
       a.click();
-      URL.revokeObjectURL(url);
     };
-
     $("copyTsvBtn").onclick = () => {
-      const tsv = toDelimited("\t");
-      const ta = document.createElement("textarea");
-      ta.value = tsv;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); } catch (_) {}
-      ta.remove();
-      showToast("TSV copied to clipboard — paste directly into a new Joshua_Revisions tab in Google Sheets.", "info");
+      navigator.clipboard.writeText(toDelimited("\t"));
+      $("revStatus").textContent = "TSV copied — paste into a new sheet tab.";
     };
-
     $("clearLogBtn").onclick = () => {
       revisions = [];
-      localStorage.removeItem(REV_KEY);
+      localStorage.removeItem(STORAGE_KEY);
       renderRevisions();
-      showToast("Cleared local revision log.", "info");
     };
 
     $("fileInput").addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
+      const file = e.target.files[0];
       if (!file) return;
-      try {
-        const text = await file.text();
-        const parsed = file.name.toLowerCase().endsWith(".json") ? JSON.parse(text) : parseCsv(text);
-        ingestRows(Array.isArray(parsed) ? parsed : [], `File (${file.name})`);
-      } catch (err) {
-        showToast("Could not parse uploaded file: " + err.message, "error");
+      const text = await file.text();
+      if (file.name.toLowerCase().endsWith(".json")) {
+        ingestRows(JSON.parse(text));
+      } else {
+        ingestRows(parseCSV(text));
       }
     });
 
-    // Lightbox events
-    $("lightboxClose").onclick = () => { $("lightbox").classList.add("hidden"); $("lightbox").classList.remove("flex"); };
-    $("lightbox").onclick = (e) => { if (e.target === $("lightbox")) $("lightboxClose").click(); };
-
-    // Modal events
-    $("openLinkModalBtn").onclick = () => {
-      $("cfgSheetId").value = cfg.sheetId;
-      $("cfgSheetTab").value = cfg.sheetTab;
-      $("cfgWebhook").value = cfg.webhookUrl;
-      $("appsScriptCode").textContent = buildAppsScriptTemplate();
-      $("linkModal").classList.remove("hidden");
-      $("linkModal").classList.add("flex");
-    };
-    $("closeLinkModalBtn").onclick = () => { $("linkModal").classList.add("hidden"); $("linkModal").classList.remove("flex"); };
-    $("saveLinkCfgBtn").onclick = () => {
-      cfg.sheetId = ($("cfgSheetId").value || DEFAULT_SHEET_ID).trim();
-      cfg.sheetTab = ($("cfgSheetTab").value || DEFAULT_SHEET_TAB).trim();
-      cfg.webhookUrl = ($("cfgWebhook").value || "").trim();
-      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
-      $("closeLinkModalBtn").click();
-      loadSheet();
-    };
-    $("useSampleBtn").onclick = () => {
-      $("closeLinkModalBtn").click();
-      ingestRows(SAMPLE_JOSHUA_ROWS, "Sample Fallback");
-    };
-    $("copyAppsScriptBtn").onclick = () => {
-      const ta = document.createElement("textarea");
-      ta.value = buildAppsScriptTemplate();
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); } catch (_) {}
-      ta.remove();
-      showToast("Apps Script code copied. Paste it in Extensions → Apps Script and deploy as Web App.", "success");
-    };
-
-    // =========================================================================
-    // Startup
-    // =========================================================================
-    renderCheckboxes();
+    renderCheckboxGroup("langCheckboxes", LANG_COLS);
+    renderCheckboxGroup("sourceCheckboxes", SOURCE_COLS);
     renderRevisions();
     loadSheet();
   </script>
